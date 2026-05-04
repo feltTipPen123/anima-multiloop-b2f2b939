@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Anima × opencode — what we should steal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c10;
+    --bg-2: #14161d;
+    --bg-3: #1c1f28;
+    --line: #262934;
+    --text: #ecedf3;
+    --muted: #8e90a0;
+    --dim: #61636f;
+    --s: #ff6b5b;
+    --s-2: #ff9466;
+    --a: #f5c451;
+    --b: #5cc8ee;
+    --bolter: #b794ff;
+    --good: #5fd49a;
+    --bad: #ff7d7d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--s); color: #000; }
+
+  /* glow background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(255,107,91,.18), transparent 60%),
+      radial-gradient(900px 500px at 90% 10%, rgba(183,148,255,.13), transparent 60%),
+      radial-gradient(700px 400px at 50% 95%, rgba(92,200,238,.10), transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* layout */
+  .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* nav */
+  nav.top {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    background: rgba(11,12,16,.72);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.top .inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+  nav.top .brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -.02em;
+    color: var(--text);
+  }
+  nav.top .brand .dot { color: var(--s); }
+  nav.top a.link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: color .15s;
+  }
+  nav.top a.link:hover { color: var(--text); }
+  nav.top .spacer { flex: 1; }
+  nav.top .meta {
+    color: var(--dim);
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* hero */
+  header.hero { padding: 80px 0 60px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 28px;
+    background: var(--bg-2);
+  }
+  .eyebrow .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--s);
+    box-shadow: 0 0 0 0 rgba(255,107,91,.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255,107,91,.7); }
+    70% { box-shadow: 0 0 0 12px rgba(255,107,91,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,107,91,0); }
+  }
+  h1.title {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(40px, 6vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -.03em;
+    margin: 0 0 24px;
+  }
+  h1.title .grad {
+    background: linear-gradient(95deg, var(--s) 10%, var(--s-2) 50%, var(--bolter) 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lede {
+    font-size: 22px;
+    color: var(--muted);
+    max-width: 780px;
+    line-height: 1.45;
+    margin: 0 0 36px;
+  }
+  .lede strong { color: var(--text); font-weight: 600; }
+
+  .decisions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,107,91,.05), rgba(183,148,255,.04));
+    margin-top: 16px;
+  }
+  .decision {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .decision .check {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--good);
+    color: #052;
+    display: grid; place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .decision .label { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2px; }
+  .decision .body { color: var(--text); font-weight: 500; }
+
+  /* sections */
+  section { padding: 80px 0; border-top: 1px solid var(--line); }
+  section.no-border { border-top: none; }
+  .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-size: 11px;
+    color: var(--dim);
+    margin-bottom: 16px;
+  }
+  .kicker .num { color: var(--s); margin-right: 8px; }
+  h2.section-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -.02em;
+    margin: 0 0 16px;
+  }
+  .section-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 760px;
+    margin: 0 0 40px;
+  }
+
+  /* loop diagram */
+  .loop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 32px;
+  }
+  @media (max-width: 800px) { .loop-grid { grid-template-columns: 1fr; } }
+  .loop-card {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+    background: var(--bg-2);
+    position: relative;
+    overflow: hidden;
+  }
+  .loop-card.now { border-color: rgba(255,125,125,.3); }
+  .loop-card.next { border-color: rgba(95,212,154,.35); background: linear-gradient(180deg, rgba(95,212,154,.06), transparent 70%); }
+  .loop-card .badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .loop-card.now .badge { background: rgba(255,125,125,.12); color: var(--bad); }
+  .loop-card.next .badge { background: rgba(95,212,154,.14); color: var(--good); }
+  .loop-card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 26px;
+    margin: 0 0 16px;
+    letter-spacing: -.01em;
+  }
+  .loop-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+  }
+  .loop-flow .node {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-3);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+  .loop-flow .arrow { color: var(--dim); }
+  .loop-card.next .node.spawn {
+    background: rgba(255,107,91,.12);
+    border-color: var(--s);
+    color: var(--s);
+  }
+  .loop-card .note { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+  /* tier S cards */
+  .tier-s-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .s-card {
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--bg-2);
+    overflow: hidden;
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .s-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,107,91,.4);
+    box-shadow: 0 24px 60px -30px rgba(255,107,91,.4);
+  }
+  .s-card .head {
+    padding: 32px 36px 24px;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 24px;
+    align-items: start;
+  }
+  .s-card .num {
+    font-family: 'Fraunces', serif;
+    font-weight: 800;
+    font-size: 60px;
+    line-height: .9;
+    background: linear-gradient(135deg, var(--s), var(--s-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -.04em;
+  }
+  .s-card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 28px;
+    margin: 4px 0 6px;
+    letter-spacing: -.01em;
+  }
+  .s-card .tag {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0;
+  }
+  .s-card .impact-pill {
+    align-self: start;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,107,91,.15);
+    color: var(--s);
+    border: 1px solid rgba(255,107,91,.3);
+    white-space: nowrap;
+  }
+  .s-card .body {
+    padding: 28px 36px 36px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 800px) {
+    .s-card .head { grid-template-columns: auto 1fr; }
+    .s-card .impact-pill { grid-column: 1 / -1; justify-self: start; }
+    .s-card .body { grid-template-columns: 1fr; }
+  }
+  .pane h4 {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--dim);
+    margin: 0 0 10px;
+  }
+  .pane p { margin: 0 0 12px; color: var(--text); font-size: 15px; }
+  .pane p.muted { color: var(--muted); }
+
+  details.deep {
+    margin-top: 14px;
+    border-top: 1px dashed var(--line);
+    padding-top: 14px;
+  }
+  details.deep summary {
+    cursor: pointer;
+    list-style: none;
+    color: var(--bolter);
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+  }
+  details.deep summary::-webkit-details-marker { display: none; }
+  details.deep summary::before {
+    content: '+';
+    width: 18px; height: 18px;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    background: rgba(183,148,255,.15);
+    color: var(--bolter);
+    font-weight: 700;
+    transition: transform .2s;
+  }
+  details.deep[open] summary::before { content: '−'; }
+  details.deep .deep-body {
+    margin-top: 12px;
+    padding-left: 26px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  details.deep .deep-body p { margin: 0 0 10px; }
+  details.deep .deep-body ul { margin: 0 0 10px; padding-left: 20px; }
+  details.deep .deep-body li { margin-bottom: 6px; }
+  code, .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .9em;
+    color: var(--bolter);
+    background: rgba(183,148,255,.08);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .file-path {
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--bg-3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    word-break: break-all;
+  }
+
+  .decision-tag {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--good);
+    background: rgba(95,212,154,.1);
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(95,212,154,.2);
+  }
+  .decision-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
+
+  /* comparison table */
+  .compare {
+    margin-top: 32px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .compare .row {
+    display: grid;
+    grid-template-columns: 220px 1fr 1fr;
+    border-bottom: 1px solid var(--line);
+  }
+  .compare .row:last-child { border-bottom: none; }
+  .compare .row.head {
+    background: var(--bg-3);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--dim);
+  }
+  .compare .cell {
+    padding: 18px 22px;
+    font-size: 14px;
+    border-right: 1px solid var(--line);
+  }
+  .compare .cell:last-child { border-right: none; }
+  .compare .cell.label {
+    font-weight: 600;
+    color: var(--text);
+    background: var(--bg-2);
+  }
+  .compare .cell.now { color: var(--muted); }
+  .compare .cell.next { color: var(--text); background: rgba(95,212,154,.04); }
+  .compare .cell.next strong { color: var(--good); }
+  @media (max-width: 800px) {
+    .compare .row { grid-template-columns: 1fr; }
+    .compare .cell { border-right: none; border-bottom: 1px solid var(--line); }
+    .compare .row .cell:last-child { border-bottom: none; }
+    .compare .row.head { display: none; }
+    .compare .cell.now::before { content: 'Anima today — '; color: var(--bad); font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; display: block; margin-bottom: 4px; }
+    .compare .cell.next::before { content: 'Anima next — '; color: var(--good); font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; display: block; margin-bottom: 4px; }
+  }
+
+  /* tier A grid */
+  .a-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .a-card {
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--a);
+    border-radius: 14px;
+    padding: 22px;
+    background: var(--bg-2);
+  }
+  .a-card h4 {
+    margin: 0 0 8px;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: -.01em;
+  }
+  .a-card .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--a);
+    margin-bottom: 6px;
+  }
+  .a-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  /* tier B + don't copy */
+  .b-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .b-card {
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    background: rgba(20,22,29,.5);
+  }
+  .b-card h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--b);
+  }
+  .b-card p { margin: 0; color: var(--muted); font-size: 13px; }
+
+  .nope-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+  .nope {
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-2);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .nope .x {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(255,125,125,.15);
+    color: var(--bad);
+    display: grid; place-items: center;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .nope .body { font-size: 14px; }
+  .nope .body strong { color: var(--text); display: block; margin-bottom: 4px; }
+  .nope .body span { color: var(--muted); }
+
+  /* timeline */
+  .timeline {
+    position: relative;
+    margin-top: 32px;
+    padding-left: 28px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--s), var(--bolter), var(--b));
+    border-radius: 2px;
+  }
+  .sprint {
+    position: relative;
+    padding: 16px 0 28px;
+  }
+  .sprint::before {
+    content: '';
+    position: absolute;
+    left: -28px;
+    top: 22px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--s);
+    border: 4px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--s);
+  }
+  .sprint:nth-child(2)::before { background: var(--s-2); box-shadow: 0 0 0 1px var(--s-2); }
+  .sprint:nth-child(3)::before { background: var(--bolter); box-shadow: 0 0 0 1px var(--bolter); }
+  .sprint:nth-child(4)::before { background: var(--a); box-shadow: 0 0 0 1px var(--a); }
+  .sprint:nth-child(5)::before { background: var(--b); box-shadow: 0 0 0 1px var(--b); }
+  .sprint .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--dim);
+  }
+  .sprint h4 {
+    margin: 4px 0 6px;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -.01em;
+  }
+  .sprint p { margin: 0; color: var(--muted); font-size: 14px; max-width: 680px; }
+
+  /* critique */
+  .critique-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+    margin-top: 28px;
+  }
+  @media (max-width: 800px) { .critique-grid { grid-template-columns: 1fr; } }
+  .critique {
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+  .critique.solid { background: rgba(95,212,154,.05); border-color: rgba(95,212,154,.25); }
+  .critique.brittle { background: rgba(255,196,73,.05); border-color: rgba(255,196,73,.25); }
+  .critique.tradeoff { background: rgba(183,148,255,.05); border-color: rgba(183,148,255,.25); }
+  .critique h4 {
+    margin: 0 0 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+  }
+  .critique.solid h4 { color: var(--good); }
+  .critique.brittle h4 { color: var(--a); }
+  .critique.tradeoff h4 { color: var(--bolter); }
+  .critique ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .critique li { margin-bottom: 8px; }
+
+  /* studied section */
+  .studied-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .studied {
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg-2);
+  }
+  .studied h4 {
+    margin: 0 0 6px;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .studied .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    margin-bottom: 12px;
+  }
+  .studied ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+  .studied li { margin-bottom: 6px; }
+
+  blockquote.pull {
+    margin: 36px 0;
+    padding: 24px 28px;
+    border-left: 4px solid var(--s);
+    background: var(--bg-2);
+    border-radius: 0 14px 14px 0;
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    line-height: 1.35;
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+  blockquote.pull cite {
+    display: block;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-style: normal;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+
+  footer {
+    padding: 60px 0 80px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer h4 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    color: var(--dim);
+    margin: 0 0 14px;
+  }
+  footer a { color: var(--bolter); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer ul { padding-left: 0; list-style: none; margin: 0; }
+  footer li { margin-bottom: 8px; }
+
+  /* scroll padding */
+  html { scroll-padding-top: 80px; scroll-behavior: smooth; }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="inner">
+    <div class="brand">anima<span class="dot">.</span> learnings</div>
+    <a class="link" href="#vision">Vision</a>
+    <a class="link" href="#loop">The shift</a>
+    <a class="link" href="#tier-s">Tier S</a>
+    <a class="link" href="#compare">Compare</a>
+    <a class="link" href="#tier-a">Tier A</a>
+    <a class="link" href="#sequencing">Roadmap</a>
+    <a class="link" href="#critique">Critique</a>
+    <div class="spacer"></div>
+    <span class="meta">v0.1 · 2026-05-04</span>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow"><span class="pulse"></span>Bolter × opencode · learnings from the legal Claude-stack clone</div>
+  <h1 class="title">Anima today is single-loop.<br/><span class="grad">The future is multi-loop.</span></h1>
+  <p class="lede">
+    Someone reverse-engineered Claude Code into an open-source stack called <strong>opencode</strong>. We studied it.
+    Three of its capabilities — sub-agent dispatch, skills, and MCP — would close most of the gap between anima and a top-tier coding agent.
+    This page argues for adopting them aggressively, in that order.
+  </p>
+
+  <div class="decisions">
+    <div class="decision">
+      <div class="check">✓</div>
+      <div>
+        <div class="label">Scope locked</div>
+        <div class="body">All three Tier S items, staged S1 → S3 → S2.</div>
+      </div>
+    </div>
+    <div class="decision">
+      <div class="check">✓</div>
+      <div>
+        <div class="label">Sub-agent identity</div>
+        <div class="body">Same anima, focused sub-task. Personality carries through.</div>
+      </div>
+    </div>
+    <div class="decision">
+      <div class="check">✓</div>
+      <div>
+        <div class="label">MCP credentials</div>
+        <div class="body">Per-anima auth, with per-owner credential templates as UX sugar.</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="vision">
+  <div class="kicker"><span class="num">01</span> The aggressive read</div>
+  <h2 class="section-title">One loop is a glass ceiling.</h2>
+  <p class="section-sub">
+    Every anima today does its work inside a single conversation, with one tool registry, one compaction pass, one stream.
+    Claude Code and opencode are <strong>multi-loop</strong>: they spawn sub-agents, load capabilities on demand, plug into arbitrary tool servers, and stream partial work in parallel.
+    That architectural difference — not better models, not better prompts — is why they feel an order of magnitude more capable on hard tasks.
+  </p>
+
+  <blockquote class="pull">
+    "We reverse engineered Claude Code and re-implemented almost the exact same logic."
+    <cite>— Dax Raad, opencode</cite>
+  </blockquote>
+
+  <p class="section-sub">
+    The good news: <strong>bolter already has the primitives</strong> to become multi-loop.
+    The host classifier is a sub-agent in disguise. The execution gateway and grants system are more sophisticated than opencode's. The prompt cache is already split for skills-style on-demand loading.
+    What's missing is the <em>generalization</em> of these patterns into first-class features that anima can use during a turn.
+  </p>
+</section>
+
+<section id="loop">
+  <div class="kicker"><span class="num">02</span> Visualize the shift</div>
+  <h2 class="section-title">Single-loop vs multi-loop, in one picture.</h2>
+
+  <div class="loop-grid">
+    <div class="loop-card now">
+      <span class="badge">Today</span>
+      <h3>One conversation. One context. One ceiling.</h3>
+      <div class="loop-flow">
+        <span class="node">message</span><span class="arrow">→</span>
+        <span class="node">model</span><span class="arrow">→</span>
+        <span class="node">tool</span><span class="arrow">→</span>
+        <span class="node">model</span><span class="arrow">→</span>
+        <span class="node">tool</span><span class="arrow">→</span>
+        <span class="node">…</span><span class="arrow">→</span>
+        <span class="node">reply</span>
+      </div>
+      <p class="note">
+        A research-heavy task ("scan my groups, find threads I haven't replied to, draft responses") burns the entire 200k context budget into one conversation, then the compactor throws.
+        Tools fire atomically. Capabilities are bounded by what fits in the system prompt. The model is brilliant; the harness limits it.
+      </p>
+    </div>
+
+    <div class="loop-card next">
+      <span class="badge">Next</span>
+      <h3>Loops within loops. Capabilities on demand.</h3>
+      <div class="loop-flow">
+        <span class="node">message</span><span class="arrow">→</span>
+        <span class="node">model</span><span class="arrow">→</span>
+        <span class="node spawn">sub-agent</span><span class="arrow">→</span>
+        <span class="node">model</span><span class="arrow">→</span>
+        <span class="node spawn">load skill</span><span class="arrow">→</span>
+        <span class="node">mcp tool</span><span class="arrow">→</span>
+        <span class="node">reply</span>
+      </div>
+      <p class="note">
+        Sub-agents collapse N turns of exploration into one tool result. Skills load specialised playbooks only when relevant. MCP plugs in thousands of external tools without per-tool engineering.
+        Main context stays clean. The 200k budget becomes a soft bound, not a hard one.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="studied">
+  <div class="kicker"><span class="num">03</span> What we studied</div>
+  <h2 class="section-title">opencode + Claude Code, side by side.</h2>
+  <p class="section-sub">
+    opencode is the legal, open-source reproduction of Claude Code's architecture, built by the SST team after studying the shipped JS bundle. ~150K stars, MIT, TypeScript, Drizzle, MCP-first.
+    Together with Claude Code's public surface, it gives us a clear blueprint of what anima could be.
+  </p>
+
+  <div class="studied-grid">
+    <div class="studied">
+      <h4>opencode</h4>
+      <div class="meta">sst/opencode · MIT · TypeScript</div>
+      <ul>
+        <li>Decoupled client/server; remote execution in containers</li>
+        <li>Provider-agnostic (75+ models, including local)</li>
+        <li>State-machine agent loop (<code>SessionPrompt.loop()</code>)</li>
+        <li>MCP-first tool integration with glob filtering</li>
+        <li>Two modes: <strong>Build</strong> (full tools) and <strong>Plan</strong> (read-only)</li>
+      </ul>
+    </div>
+    <div class="studied">
+      <h4>Claude Code (via reverse-engineering)</h4>
+      <div class="meta">anthropics · proprietary · the inspiration</div>
+      <ul>
+        <li>First-class sub-agents via <strong>Task / Agent</strong> tool</li>
+        <li>Skills loaded on demand from a markdown library</li>
+        <li>Hooks for lifecycle wiring</li>
+        <li>TodoWrite as in-loop working memory</li>
+        <li>Streaming tool output (BashTool drips live)</li>
+      </ul>
+    </div>
+    <div class="studied">
+      <h4>Bolter today</h4>
+      <div class="meta">~/bolter · the starting point</div>
+      <ul>
+        <li>Single-loop dispatch in <span class="file-path">apps/orchestrator</span></li>
+        <li>~70 native TS tools, no MCP</li>
+        <li>Production-grade grants + execution gateway</li>
+        <li>Host classifier already proves anima-as-classifier</li>
+        <li>Compaction throws loudly; no auto-summarization</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="tier-s">
+  <div class="kicker"><span class="num">04</span> Tier S — the three game changers</div>
+  <h2 class="section-title">Build these. Everything else is polish.</h2>
+  <p class="section-sub">
+    Each of the three closes a different dimension of the gap: <strong>S1 isolates work</strong>, <strong>S2 scales capabilities</strong>, <strong>S3 multiplies the tool universe</strong>. Together they convert anima from a single-loop chat agent into a multi-loop work agent. Click each card to read the build details.
+  </p>
+
+  <div class="tier-s-grid">
+
+    <!-- S1 -->
+    <div class="s-card">
+      <div class="head">
+        <div class="num">S1</div>
+        <div>
+          <h3>Sub-anima dispatch</h3>
+          <p class="tag">An anima, mid-turn, spawns a focused sub-task that returns one summary.</p>
+        </div>
+        <div class="impact-pill">Foundational</div>
+      </div>
+      <div class="body">
+        <div class="pane">
+          <h4>What it is</h4>
+          <p>Anima calls <code>bolter_dispatch_subagent({ purpose, instructions, tools?, read_only? })</code>. Orchestrator runs an isolated dispatch with a fresh conversation, returns the final assistant text as the tool result. Parent context grows by one tool result, not N turns.</p>
+
+          <h4 style="margin-top: 18px;">Why dominant</h4>
+          <p class="muted">Anima is forced to do all reasoning and tool-calling in one conversation. Research-heavy tasks blow the budget and trigger compaction failures. Sub-agents <strong>collapse N turns into 1 tool result</strong>. This is the single biggest unlock.</p>
+
+          <span class="decision-tag"><span class="dot"></span>Same anima, focused sub-task</span>
+        </div>
+        <div class="pane">
+          <h4>Build path</h4>
+          <p class="muted">Reuse existing infra — no new platform.</p>
+          <ul style="margin: 0 0 0 16px; color: var(--muted); font-size: 14px;">
+            <li>New tool in <span class="file-path">tools/dispatch-coordination.ts</span></li>
+            <li>Calls <code>runAnimaTurn()</code> with <code>parentDispatchId</code> and isolated conversation</li>
+            <li>Snapshot of parent context, no write-back to <span class="file-path">dispatch_conversations</span></li>
+            <li>Audit-logs under parent <code>dispatchId</code> for billing</li>
+            <li>Streams sub-agent text into a foldable UI block</li>
+          </ul>
+
+          <details class="deep">
+            <summary>Variants on day 1</summary>
+            <div class="deep-body">
+              <ul>
+                <li><code>parallel: true</code> — fan out N sub-agents, await all, return joined results</li>
+                <li><code>read_only: true</code> — restrict to tools with <code>effectScope: 'read'</code> (already a property)</li>
+                <li><code>tool_filter: [...]</code> — narrow toolset for focus and safety</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="deep">
+            <summary>Failure modes</summary>
+            <div class="deep-body">
+              <ul>
+                <li><strong>Cost runaway from recursion</strong> — hard depth cap of 2 in v1 (sub-agents can't spawn sub-agents)</li>
+                <li><strong>Identity confusion</strong> — sub-agent prompt explicitly says "you are running a focused sub-task on behalf of yourself, parent goal is X"</li>
+                <li><strong>Context staleness mid-flight</strong> — snapshot at dispatch time; document as expected</li>
+                <li><strong>Invisible work</strong> — stream sub-agent text into a collapsible UI affordance, never silently</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="deep">
+            <summary>Bolter-specific opportunity</summary>
+            <div class="deep-body">
+              <p>The host classifier (<code>classifyHostResponders()</code>) is already a sub-agent in disguise. Generalize it: classifier becomes one named instance of sub-agent dispatch with a fixed prompt. Validates the new abstraction against existing production code on day one.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3 -->
+    <div class="s-card">
+      <div class="head">
+        <div class="num">S3</div>
+        <div>
+          <h3>MCP server support</h3>
+          <p class="tag">Plug in any MCP server. Anima goes from ~70 native tools to thousands.</p>
+        </div>
+        <div class="impact-pill">Capability multiplier</div>
+      </div>
+      <div class="body">
+        <div class="pane">
+          <h4>What it is</h4>
+          <p>Orchestrator runs MCP clients. Each anima connects to N MCP servers. At dispatch time, the tool registry is dynamically extended with MCP-discovered tools. Anima invokes them like any native tool; orchestrator routes to the server.</p>
+
+          <h4 style="margin-top: 18px;">Why dominant</h4>
+          <p class="muted">Bolter has ~70 hand-written tools. The MCP ecosystem has thousands of servers — <strong>Notion, Linear, Postgres, GitHub, Stripe, Plaid, every SaaS that matters</strong>. One integration → thousands of capabilities, no per-tool engineering.</p>
+
+          <span class="decision-tag"><span class="dot"></span>Per-anima credentials, per-owner templates</span>
+        </div>
+        <div class="pane">
+          <h4>Build path</h4>
+          <p class="muted">Plug into the existing grants and gateway.</p>
+          <ul style="margin: 0 0 0 16px; color: var(--muted); font-size: 14px;">
+            <li>Add <code>@modelcontextprotocol/sdk</code>, one connection pool per anima</li>
+            <li>New table <span class="file-path">anima_mcp_servers</span> (URL, auth, allowed prefixes)</li>
+            <li>Tool names prefixed <code>mcp__{server}__{tool}</code></li>
+            <li>Route via existing <span class="file-path">execution-gateway.ts</span></li>
+            <li>Capability mapping <code>mcp.{server}.{tool}</code> plugs into grants as-is</li>
+          </ul>
+
+          <details class="deep">
+            <summary>Failure modes</summary>
+            <div class="deep-body">
+              <ul>
+                <li><strong>Untrusted server returning malicious content</strong> — per-server effectScope defaults to <code>read</code>; user approves write-scope grants per server</li>
+                <li><strong>Latency spikes on cold connections</strong> — connection pool warmed at anima start</li>
+                <li><strong>Cross-anima leakage</strong> — MCP clients scoped per anima, never shared</li>
+                <li><strong>Schema drift mid-conversation</strong> — re-discover at dispatch start, not mid-loop</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="deep">
+            <summary>Bolter-specific opportunity</summary>
+            <div class="deep-body">
+              <p>opencode uses glob-pattern tool filtering for MCP. Bolter's grant system is <strong>finer-grained</strong> — we can do per-tool capability gating on MCP tools, which opencode can't, just by leveraging existing infrastructure. Per-anima credential isolation also mirrors how animas already own their grants and private SQL schemas; the identity boundary is preserved.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2 -->
+    <div class="s-card">
+      <div class="head">
+        <div class="num">S2</div>
+        <div>
+          <h3>Skills</h3>
+          <p class="tag">Hundreds of latent capabilities. Loaded on demand. No prompt bloat.</p>
+        </div>
+        <div class="impact-pill">Context scaling</div>
+      </div>
+      <div class="body">
+        <div class="pane">
+          <h4>What it is</h4>
+          <p>Anima carries a library of skill files (markdown + frontmatter). The system prompt holds only the <strong>index</strong> — one line per skill. When relevant, anima calls <code>bolter_load_skill(name)</code> and the body enters the conversation.</p>
+
+          <h4 style="margin-top: 18px;">Why dominant</h4>
+          <p class="muted">Anima effectiveness on a specific workflow is bottlenecked by what fits in the system prompt. Skills let an anima carry hundreds of <strong>specialised playbooks</strong> — relationship management, scheduling patterns, research workflows, voice/style guides — that activate only when needed.</p>
+        </div>
+        <div class="pane">
+          <h4>Build path</h4>
+          <p class="muted">Extends the existing prompt builder.</p>
+          <ul style="margin: 0 0 0 16px; color: var(--muted); font-size: 14px;">
+            <li>New table <span class="file-path">anima_skills</span> with body + description</li>
+            <li>Index injected into the cached system prompt block in <span class="file-path">packages/anima-core/src/prompt-builder.ts</span></li>
+            <li>New tool <code>bolter_load_skill(name)</code> returns body as tool result</li>
+            <li>Optional: skills declare required grants, auto-request when loaded</li>
+            <li>Authoring: owner-only at first, then anima-self-authored with owner approval</li>
+          </ul>
+
+          <details class="deep">
+            <summary>Failure modes</summary>
+            <div class="deep-body">
+              <ul>
+                <li><strong>Skill drift / dead refs</strong> — skills are self-contained markdown, no code refs that can rot</li>
+                <li><strong>Index bloat</strong> — cap entries; if exceeded, anima holds a <code>skill_search</code> tool and grep-loads</li>
+                <li><strong>Anima loads everything just in case</strong> — prompt discipline + audit metric ("skills loaded per dispatch")</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="deep">
+            <summary>Bolter-specific opportunity</summary>
+            <div class="deep-body">
+              <p>Combine skills with anima personality. <strong>Personality = identity. Skills = competence.</strong> The two have been conflated to date. Skills also let owners imprint expertise onto an anima without rewriting its system prompt — a Spotify anima learns new playlist patterns by being given new skills, not by re-fine-tuning.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="compare">
+  <div class="kicker"><span class="num">05</span> Side by side</div>
+  <h2 class="section-title">What changes for an anima.</h2>
+  <p class="section-sub">A scannable view of what becomes possible after each Tier S lands.</p>
+
+  <div class="compare">
+    <div class="row head">
+      <div class="cell">Capability</div>
+      <div class="cell">Anima today</div>
+      <div class="cell">Anima next</div>
+    </div>
+    <div class="row">
+      <div class="cell label">Heavy research task</div>
+      <div class="cell now">Burns full context, often hits compaction failure mid-flight.</div>
+      <div class="cell next">Spawns <strong>sub-agent</strong>; main context grows by one summary. Compaction never triggers.</div>
+    </div>
+    <div class="row">
+      <div class="cell label">Specialised workflow</div>
+      <div class="cell now">Either lives in the system prompt (bloating every dispatch) or doesn't exist.</div>
+      <div class="cell next">Lives as a <strong>skill</strong>. Loaded only when relevant. Owner can author hundreds.</div>
+    </div>
+    <div class="row">
+      <div class="cell label">External tool integration</div>
+      <div class="cell now">Each tool requires bespoke TS code in <span class="file-path">apps/orchestrator/src/tools/</span>.</div>
+      <div class="cell next">Plug in an <strong>MCP server</strong>. Notion, Linear, Postgres, anything. Zero per-tool engineering.</div>
+    </div>
+    <div class="row">
+      <div class="cell label">Parallel work</div>
+      <div class="cell now">One model call at a time inside a dispatch.</div>
+      <div class="cell next">Fan out N <strong>sub-agents in parallel</strong>, await all, join results.</div>
+    </div>
+    <div class="row">
+      <div class="cell label">Long-running tools</div>
+      <div class="cell now">Tool result appears atomically when complete; UI shows "running…".</div>
+      <div class="cell next">Tools <strong>stream progress chunks</strong>; anima can react mid-flight (Tier A).</div>
+    </div>
+    <div class="row">
+      <div class="cell label">Multi-step plan</div>
+      <div class="cell now">Held in working memory; lost to compaction; or escalates to a heavy checkpoint task.</div>
+      <div class="cell next">Lightweight <strong>in-loop todo list</strong> survives compaction; renders in UI (Tier A).</div>
+    </div>
+    <div class="row">
+      <div class="cell label">Capability ceiling</div>
+      <div class="cell now">Bounded by ~70 hand-written tools and one system prompt's worth of skills.</div>
+      <div class="cell next">Bounded by the <strong>MCP ecosystem</strong> and an unbounded skill library.</div>
+    </div>
+  </div>
+</section>
+
+<section id="tier-a">
+  <div class="kicker"><span class="num">06</span> Tier A — significant follow-ons</div>
+  <h2 class="section-title">Polish on the new foundation.</h2>
+  <p class="section-sub">These build on the Tier S foundation and add real value, but each on its own would be marginal. They become high-impact once sub-agent dispatch exists.</p>
+
+  <div class="a-grid">
+    <div class="a-card">
+      <div class="tag">A1 · in-loop memory</div>
+      <h4>TodoWrite for anima</h4>
+      <p>A working-memory task list distinct from the existing checkpoint tasks. Anima writes its plan; tools mark items done; survives compaction. Reuses the <span class="file-path">tasks</span> table with a <code>scope</code> column.</p>
+    </div>
+    <div class="a-card">
+      <div class="tag">A2 · planning</div>
+      <h4>Plan-vs-Act mode</h4>
+      <p>Anima enters a read-only sub-agent for high-stakes actions, returns a written plan, owner approves, then executes. Depends on S1.</p>
+    </div>
+    <div class="a-card">
+      <div class="tag">A3 · streaming</div>
+      <h4>Streaming tool output</h4>
+      <p>Long-running tools (sandbox exec, big SQL queries, scrapes) emit progress chunks during execution. Extends <span class="file-path">stream-publisher.ts</span> with a <code>tool_progress</code> event.</p>
+    </div>
+    <div class="a-card">
+      <div class="tag">A4 · compaction</div>
+      <h4>Auto-summarising compaction</h4>
+      <p>When compaction would throw, dispatch a summariser sub-agent on the dropped pairs and inject a summary in their place. Depends on S1.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tier-b">
+  <div class="kicker"><span class="num">07</span> Tier B — defer or skip</div>
+  <h2 class="section-title">Quality wins worth knowing about.</h2>
+
+  <div class="b-grid">
+    <div class="b-card">
+      <h4>Hooks (lifecycle wiring)</h4>
+      <p>Claude Code lets owners wire shell commands to lifecycle events. Most use cases are better served by skills that prompt anima to do the right thing. Defer.</p>
+    </div>
+    <div class="b-card">
+      <h4>Per-dispatch tool filtering</h4>
+      <p>opencode filters tools per project via <span class="file-path">opencode.jsonc</span>. Bolter only filters by incognito today. Modest follow-up to S2.</p>
+    </div>
+    <div class="b-card">
+      <h4>Provider agnosticism</h4>
+      <p>opencode supports 75+ providers. Bolter is locked to Anthropic Vertex and that's correct — Vertex billing + prompt-cache integration is real value. Skip.</p>
+    </div>
+  </div>
+
+  <div class="kicker" style="margin-top: 60px;"><span class="num">08</span> What we should NOT copy</div>
+  <h2 class="section-title">Paths that look tempting but aren't ours.</h2>
+
+  <div class="nope-grid">
+    <div class="nope">
+      <div class="x">×</div>
+      <div class="body">
+        <strong>Coding-agent-specific tools</strong>
+        <span>Read/Edit/Write/Bash. Anima isn't a coding agent. Bolter has the right tools for messaging, scheduling, group routing.</span>
+      </div>
+    </div>
+    <div class="nope">
+      <div class="x">×</div>
+      <div class="body">
+        <strong>The CLI/TUI form factor</strong>
+        <span>Anima is messaging-first. That's correct.</span>
+      </div>
+    </div>
+    <div class="nope">
+      <div class="x">×</div>
+      <div class="body">
+        <strong>opencode's glob-pattern MCP filtering</strong>
+        <span>Bolter's grant system is finer-grained. We should keep our model.</span>
+      </div>
+    </div>
+    <div class="nope">
+      <div class="x">×</div>
+      <div class="body">
+        <strong>Provider-agnostic abstractions that obscure prompt caching</strong>
+        <span>Tight Vertex coupling buys real cache hit rates. Trade flexibility for performance here.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sequencing">
+  <div class="kicker"><span class="num">09</span> Sequencing</div>
+  <h2 class="section-title">A staged but aggressive roadmap.</h2>
+  <p class="section-sub">Five sprints. Each one ships a real, visible capability. Each later sprint reuses the foundation laid by the earlier ones.</p>
+
+  <div class="timeline">
+    <div class="sprint">
+      <div class="label">Sprint 1 — foundation</div>
+      <h4>S1: Sub-anima dispatch</h4>
+      <p>Generalise the host-classifier as the first migration target to validate the sub-agent abstraction against existing production code. Hard depth cap of 2.</p>
+    </div>
+    <div class="sprint">
+      <div class="label">Sprint 2 — capability multiplier</div>
+      <h4>S3: MCP support, one pilot server end-to-end</h4>
+      <p>Pick Notion or Linear; wire it through grants and gateway; prove the integration; then open the floodgates.</p>
+    </div>
+    <div class="sprint">
+      <div class="label">Sprint 3 — context scaling</div>
+      <h4>S2: Skills</h4>
+      <p>Schema, owner authoring UI, load tool, prompt-cache integration. Defer self-authoring to a later iteration.</p>
+    </div>
+    <div class="sprint">
+      <div class="label">Sprint 4 — quality on the new foundation</div>
+      <h4>A1 + A4: TodoWrite + auto-summarising compaction</h4>
+      <p>Both reuse the sub-agent abstraction. A4 directly addresses the loud compaction-failure feedback.</p>
+    </div>
+    <div class="sprint">
+      <div class="label">Sprint 5 — optional polish</div>
+      <h4>A2 + A3: Plan mode + streaming tool output</h4>
+      <p>Land if Tier S has meaningfully shifted the capability ceiling. Otherwise defer.</p>
+    </div>
+  </div>
+</section>
+
+<section id="critique">
+  <div class="kicker"><span class="num">10</span> Critique pass</div>
+  <h2 class="section-title">Honest design reflection.</h2>
+  <p class="section-sub">What's solid, what's brittle, what we're trading off. Read this before committing.</p>
+
+  <div class="critique-grid">
+    <div class="critique solid">
+      <h4>What's solid</h4>
+      <ul>
+        <li>Each Tier S maps to existing infra — runAnimaTurn, executionGateway, prompt-builder cache split, stream-publisher</li>
+        <li>No greenfield platform work required</li>
+        <li>Sequencing puts the foundational unlock first; later items reuse it</li>
+        <li>Honest about what NOT to copy from opencode</li>
+        <li>Decisions on identity and credentials are already made</li>
+      </ul>
+    </div>
+    <div class="critique brittle">
+      <h4>What's brittle</h4>
+      <ul>
+        <li><strong>S1 carries platform risk</strong> — recursion safety, billing attribution, UI affordances for nested streams, snapshot semantics. Worth a deeper plan before building.</li>
+        <li><strong>S2 is conceptually clean but UX-heavy</strong> — authoring tools, discovery, versioning, sharing. Easy to under-scope.</li>
+        <li><strong>S3 integration tax is unknown</strong> — cold-start latency, schema discovery cost, per-anima auth flows. A spike before committing the sprint.</li>
+      </ul>
+    </div>
+    <div class="critique tradeoff">
+      <h4>Accepted tradeoffs</h4>
+      <ul>
+        <li>Sub-agents add billing complexity (parent eats child token cost) — accepted vs unbounded main-context growth</li>
+        <li>Skills + MCP both add owner-facing config surface — accepted, both are opt-in</li>
+        <li>Aggressive cutover: generalise host classifier <em>into</em> the new sub-agent abstraction in S1, no parallel-run period</li>
+      </ul>
+    </div>
+  </div>
+
+  <blockquote class="pull">
+    Three changes — sub-agents, skills, MCP — would close roughly 80% of the gap between anima and a top-tier agent. Everything else is polish on top.
+    <cite>— the bet</cite>
+  </blockquote>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <h4>Sources</h4>
+    <ul>
+      <li>Source plan: <span class="file-path">~/.claude/plans/someone-created-an-open-calm-squid.md</span></li>
+      <li><a href="https://github.com/sst/opencode">github.com/sst/opencode</a> — the project itself</li>
+      <li><a href="https://opencode.ai">opencode.ai</a> — official site</li>
+      <li><a href="https://www.baseten.co/blog/building-ai-agents-open-code-and-open-source-a-conversation-with-dax/">Baseten — Building AI Agents with Dax</a></li>
+      <li><a href="https://www.builder.io/blog/opencode-vs-claude-code">Builder.io — opencode vs Claude Code</a></li>
+      <li><a href="https://techfundingnews.com/opencode-the-background-story-on-the-most-popular-open-source-coding-agent-in-the-world/">TechFundingNews — opencode background story</a></li>
+      <li><a href="https://venturebeat.com/technology/claude-codes-source-code-appears-to-have-leaked-heres-what-we-know">VentureBeat — Claude Code source leak</a></li>
+      <li><a href="https://deepwiki.com/sst/opencode">DeepWiki — opencode architecture</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>
